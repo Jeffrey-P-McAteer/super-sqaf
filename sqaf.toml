@@ -1,0 +1,100 @@
+[project]
+name = "my-project"
+language = "rust"
+version = "1.0.0"
+description = "A project analyzed by Super-SQAF"
+
+[stages.build]
+description = "Project build and compilation"
+depends_on = ["scan"]
+parallel = false
+
+[[stages.build.tools]]
+name = "cargo-build"
+command = "cargo"
+args = [
+    "build",
+    "--release",
+]
+continue_on_error = false
+
+[stages.deploy]
+description = "Deployment and packaging"
+depends_on = ["test"]
+parallel = false
+
+[[stages.deploy.tools]]
+name = "package"
+command = "echo"
+args = ["Deployment stage - customize for your deployment target"]
+continue_on_error = false
+
+[stages.scan]
+description = "Source code quality and security scanning"
+parallel = true
+
+[[stages.scan.tools]]
+name = "clippy"
+command = "cargo"
+args = [
+    "clippy",
+    "--",
+    "-D",
+    "warnings",
+]
+output_file = "clippy-report.txt"
+continue_on_error = true
+
+[[stages.scan.tools]]
+name = "semgrep"
+command = "semgrep"
+args = [
+    "--config=auto",
+    "--json",
+    "--output=semgrep-report.json",
+]
+output_file = "semgrep-report.json"
+continue_on_error = true
+
+[stages.secrets]
+description = "Secret and credential detection"
+parallel = true
+
+[[stages.secrets.tools]]
+name = "trufflehog"
+command = "trufflehog"
+args = [
+    "filesystem",
+    ".",
+    "--json",
+    "--no-verification",
+]
+output_file = "trufflehog-report.json"
+continue_on_error = true
+
+[[stages.secrets.tools]]
+name = "gitleaks"
+command = "gitleaks"
+args = [
+    "detect",
+    "--source=.",
+    "--report-path=gitleaks-report.json",
+]
+output_file = "gitleaks-report.json"
+continue_on_error = true
+
+[stages.test]
+description = "Unit and integration testing"
+depends_on = ["build"]
+parallel = false
+
+[[stages.test.tools]]
+name = "cargo-test"
+command = "cargo"
+args = [
+    "test",
+    "--",
+    "--nocapture",
+]
+output_file = "test-results.txt"
+continue_on_error = false
