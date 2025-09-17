@@ -17,4 +17,15 @@ codegen-units = 1
 [profile.dev]
 panic = "abort"
 
+# Alternative configurations for random number generation issues
+# Uncomment if you encounter getrandom issues with cosmopolitan APE binaries
+
+# [dependencies]
+# getrandom = { version = "0.2", features = ["custom"] }
+
+# Enable for JS/WASM targets or other custom random sources
+# [dependencies.getrandom]
+# version = "0.2"
+# features = ["js", "custom"]
+
 
